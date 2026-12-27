@@ -1,12 +1,15 @@
-# Portico public test fixture
+# Portico local request inspector probe
 
-Safe, synthetic HTML/CSS/JavaScript/JSON/SVG for testing Portico's read-only GitHub import. It contains no secrets or third-party requests.
+Synthetic same-origin requests only. Import this repository in Portico using the branch `request-inspector`, leave web root and entry HTML at their defaults, and open the project. The probe runs automatically and can be rerun with the button.
 
-Import settings:
+Expected results:
+- GET present: HTTP 200, 45-byte JSON body.
+- HEAD present: HTTP 200, zero body, advertised Content-Length 45.
+- Missing: HTTP 404.
+- Denied: HTTP 403 (credentials omitted).
+- Unsupported: HTTP 405 (POST; the synthetic body must never appear in the request journal).
+- Invalid path: HTTP 400 (hidden path).
 
-- URL: https://github.com/nemo404PDX/public-portico-tests
-- Ref: master (or leave blank)
-- Web root: .
-- Entry: index.html
+Open Portal → Network inspector. Search `present.json` for GET and HEAD. Search 404, 403, 405 or 400 for the corresponding errors. Denied/invalid/unsupported paths are withheld. The synthetic query marker and POST body must not appear. Export visible to review only the selected rows as text or JSON; cancel sharing unless you deliberately want a local test artifact.
 
-Expected: purple card, SVG mark, module and JSON success messages, fixture v1, working click counter, nested page and Back link. The version marker can be changed in a later commit to exercise direct refresh. No builds, dependencies or network requests are needed after import.
+This is a loopback-only test, not a full browser network trace. Cache and worker responses or external requests may not reach the local server.

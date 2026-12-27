@@ -1,22 +1,5 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portico Test Lab</title>
-<link rel="stylesheet" href="assets/style.css">
-<script type="module" src="assets/app.js"></script>
-</head>
-<body>
-<main>
-<img src="assets/portal.svg" width="72" height="72" alt="Purple portal">
-<p class="eyebrow">PORTICO • PUBLIC TEST FIXTURE</p>
-<h1>Snapshot lab</h1>
-<p id="version" role="status">Loading local JSON…</p>
-<p id="script">Checking JavaScript module…</p>
-<button id="counter" type="button">Tap count: 0</button>
-<p><a href="pages/nested.html">Test nested navigation</a></p>
-<p class="note">No external network requests. CSS, SVG, modules and JSON are all local.</p>
-</main>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local request probe</title>
+<style>body{font:17px system-ui;max-width:38rem;margin:3rem auto;padding:1rem;color:#24314a}button{font:inherit;min-height:44px;padding:.5rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head>
+<body><h1>Portico local request probe</h1><p>Only synthetic same-origin requests. The expected statuses are 200 GET, 200 HEAD, 404 missing, 403 unauthenticated, 405 unsupported POST, and 400 invalid path.</p><button id="run-probe">Run probe</button><pre id="request-probe-results" role="status"></pre><script type="module" src="probe.js"></script></body></html>
