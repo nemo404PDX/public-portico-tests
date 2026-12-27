@@ -1,22 +1,63 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portico Test Lab</title>
-<link rel="stylesheet" href="assets/style.css">
-<script type="module" src="assets/app.js"></script>
-</head>
-<body>
-<main>
-<img src="assets/portal.svg" width="72" height="72" alt="Purple portal">
-<p class="eyebrow">PORTICO • PUBLIC TEST FIXTURE</p>
-<h1>Snapshot lab</h1>
-<p id="version" role="status">Loading local JSON…</p>
-<p id="script">Checking JavaScript module…</p>
-<button id="counter" type="button">Tap count: 0</button>
-<p><a href="pages/nested.html">Test nested navigation</a></p>
-<p class="note">No external network requests. CSS, SVG, modules and JSON are all local.</p>
-</main>
-</body>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capture probe</title>
+<style>
+  body { margin: 5rem auto; padding: 1rem; max-width: 30rem; font: 17px system-ui; color: #192341 }
+  button { font: inherit; min-height: 48px; padding: 0 12px; margin: 4px }
+  output { display: block; margin: 1rem 0; font-weight: bold }
+</style>
+<h1>Capture probe</h1>
+<p id="support"></p>
+<p>Each request starts only on tap. No playback, recording, storage or upload. Stop ends all tracks.</p>
+<button id="camera">Camera</button>
+<button id="mic">Microphone</button>
+<button id="both">Both</button>
+<button id="stop">Stop</button>
+<output id="result" role="status">Idle</output>
+<script>
+const result = document.querySelector('#result')
+const available = Boolean(navigator.mediaDevices?.getUserMedia)
+document.querySelector('#support').textContent =
+    'Secure context ' + isSecureContext + ' · getUserMedia ' + (available ? 'available' : 'unavailable')
+let stream
+let generation = 0
+function stopCapture() {
+    generation++
+    stream?.getTracks().forEach(track => track.stop())
+    stream = undefined
+    result.textContent = 'Stopped'
+}
+async function request(video, audio) {
+    stopCapture()
+    const current = generation
+    if (!available) {
+        result.textContent = 'API unavailable'
+        return
+    }
+    result.textContent = 'Requesting…'
+    try {
+        const next = await navigator.mediaDevices.getUserMedia({video, audio})
+        if (current !== generation) {
+            next.getTracks().forEach(track => track.stop())
+            return
+        }
+        stream = next
+        const tracks = stream.getTracks()
+        for (const track of tracks) track.onended = () => {
+            if (current === generation) stopCapture()
+        }
+        result.textContent = 'Live · ' + tracks.map(track => track.kind).join(' + ')
+    } catch (error) {
+        if (current === generation) result.textContent = 'Request failed · ' + error.name
+    }
+}
+document.querySelector('#camera').onclick = () => request(true, false)
+document.querySelector('#mic').onclick = () => request(false, true)
+document.querySelector('#both').onclick = () => request(true, true)
+document.querySelector('#stop').onclick = stopCapture
+window.addEventListener('pagehide', stopCapture)
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCapture() })
+</script>
 </html>
